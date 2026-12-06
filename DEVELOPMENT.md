@@ -1,6 +1,6 @@
 # 开发指南
 
-使用 stable Rust、Bash 和 Python 3。以下命令运行受控的执行器测试，不编译 Rust，也不发布任何内容：
+按 [README 中的环境要求](README.md#本地运行)准备工具。以下命令运行受控的执行器测试，无需编译 Rust，也不会发布内容：
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -14,7 +14,7 @@ Windows 上如果 Bash 不在 `PATH` 中，将 `BASH` 设为 Git Bash 可执行�
 cargo bench --workspace --locked --no-run
 ```
 
-运行 `bash run_benchmarks.sh` 执行完整基准测试并生成 HTML 报告。执行器将目标目录固定为仓库的 `target/`，即使设置了 `CARGO_TARGET_DIR`，测量清理和报告收集也使用同一位置。编译产物保留缓存；每次运行前清除 Criterion 测量值、日志和上一份报告。执行器会尝试所有库，但任意基准测试或日志写入失败都会阻止报告生成，并返回非零状态。生成器还要求四组库和三种用例全部齐备。
+[完整运行脚本](run_benchmarks.sh)将 Cargo 目标目录固定为仓库的 `target/`，即使设置了 `CARGO_TARGET_DIR`。每次运行前清除 `target/criterion/`、`results/` 和 `report.html`，以便保留编译缓存并重新测量。执行器会尝试所有库。任意基准测试或日志写入失败都会阻止报告生成，并使脚本返回非零状态。
 
 ## 依赖兼容性
 
@@ -22,7 +22,7 @@ cargo bench --workspace --locked --no-run
 
 ## CI 与部署
 
-涉及匹配路径的 `main` push 或手动触发，会先运行受控测试，再执行完整基准测试。只有这些步骤成功，才准备并上传 Pages 产物。部署作业要求基准测试作业成功；执行器返回非零状态时，不完整报告不能发布。不要为这些步骤添加 `continue-on-error`，也不要给部署作业添加 `always()`。
+[发布工作流](.github/workflows/deploy-pages.yml)支持手动触发，也会在推送到 `main` 且改动命中路径过滤器时运行。仅修改 README 或开发指南不会触发该工作流。工作流先运行受控测试，再执行完整基准测试。两步都成功后，才将 `report.html` 作为站点的 `index.html` 上传到 Pages。部署作业依赖基准测试作业成功。不要为这些步骤添加 `continue-on-error`，也不要给部署作业添加 `always()`。
 
 ## 报告主题检查
 

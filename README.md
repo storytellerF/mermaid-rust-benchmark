@@ -25,18 +25,18 @@
 
 ## 本地运行
 
+在仓库根目录运行。需要 stable Rust（含 Cargo）、Bash 和可通过 `python3` 调用的 Python 3.9 或更高版本。
+
 ```bash
-# Prerequisites: Rust stable, Python 3
 bash run_benchmarks.sh
-# Writes report.html in the project root
 ```
 
-也可以只运行一个 crate：
+完整运行会先清除已有日志、Criterion 测量数据和 `report.html`。四个库都成功且集齐 12 项测量结果后，在仓库根目录打开 `report.html` 查看报告。运行失败时脚本返回非零状态，可在 `results/` 中查看本次运行的日志。
+
+如只需测量一个库，可直接运行其 Criterion 基准测试。它会写入 Criterion 测量结果，完整的 `report.html` 由上面的脚本生成。
 
 ```bash
-cargo bench --locked -p bench-merman
+cargo bench --locked -p bench-merman --bench bench -- --noplot
 ```
 
-每次完整运行会替换已有日志、Criterion 测量数据和 `report.html`。只有全部库都成功且 12 项测量全部齐备时，才生成报告。运行失败时返回非零状态，日志保留在 `results/` 中。
-
-验证与 CI 细节见 [DEVELOPMENT.md](DEVELOPMENT.md)。
+清理范围、验证命令和发布条件见[开发指南](DEVELOPMENT.md)。
