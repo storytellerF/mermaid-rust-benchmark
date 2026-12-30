@@ -22,7 +22,7 @@ cargo bench --workspace --locked --no-run
 
 ## CI 与部署
 
-[发布工作流](.github/workflows/deploy-pages.yml)支持手动触发，也会在推送到 `main` 且改动命中路径过滤器时运行。仅修改 README 或开发指南不会触发该工作流。工作流先运行受控测试，再执行完整基准测试。两步都成功后，才将 `report.html` 作为站点的 `index.html` 上传到 Pages。部署作业依赖基准测试作业成功。不要为这些步骤添加 `continue-on-error`，也不要给部署作业添加 `always()`。
+[发布工作流](.github/workflows/deploy-pages.yml)支持手动触发，也会在推送到 `main` 且改动命中路径过滤器时运行。仅修改 README、开发指南或 `tests/**`不会触发该工作流。[验证工作流](.github/workflows/verify-pr.yml)和 Pages 共用[基准构建](.github/workflows/benchmark.yml)。面向 `main` 的 PR 和每次 `main` 推送都通过验证工作流执行受控测试和 `cargo bench --workspace --locked --no-run`，不采集测量结果或部署站点。仅 main 推送保存缓存，PR 和手动运行只读恢复。Pages 工作流先运行受控测试，再执行完整基准测试。两步都成功后，才将 `report.html` 作为站点的 `index.html` 上传到 Pages。部署作业依赖基准测试作业成功。不要为这些步骤添加 `continue-on-error`，也不要给部署作业添加 `always()`。
 
 ## 报告主题检查
 

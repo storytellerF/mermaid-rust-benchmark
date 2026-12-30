@@ -1,0 +1,65 @@
+name: Build benchmark report
+
+on:
+  workflow_call:
+    inputs:
+      publish-report:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-cargo-
+
+      - if: github.event_name != 'push' || github.ref != 'refs/heads/main'
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-cargo-
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Verify benchmark failure handling
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Compile all benchmarks without collecting measurements
+        if: ${{ !inputs.publish-report }}
+        run: cargo bench --workspace --locked --no-run
+
+      - name: Run benchmarks
+        if: inputs.publish-report
+        run: bash run_benchmarks.sh
+
+      - name: Prepare pages directory
+        if: inputs.publish-report
+        run: |
+          mkdir -p _site
+          cp report.html _site/index.html
+
+      - uses: actions/upload-pages-artifact@v5
+        if: inputs.publish-report
+        with:
+          path: _site
